@@ -40,9 +40,9 @@ const LD = (() => {
   function mount(el){
     el.innerHTML=labShell(P,{
       title:'半导体激光器与光电二极管特性',
-      principle:`<p><b>P-I 特性</b>：注入电流小于阈值 I<sub>th</sub> 时，半导体激光器只有很弱的自发辐射；超过阈值后受激辐射占主导，输出功率随电流线性增大：<b>P = η<sub>s</sub>(I − I<sub>th</sub>)</b>，η<sub>s</sub> 是斜率效率（W/A）。对线性段（本实验取 P ≥ ${PLIN} mW）做直线拟合，斜率就是 η<sub>s</sub>，与电流轴的交点就是 I<sub>th</sub>。</p>
-        <p><b>特征温度</b>：温度升高时载流子泄漏和俄歇复合增强，阈值按 <b>I<sub>th</sub>(T) = I<sub>th</sub>(T<sub>r</sub>)·exp[(T − T<sub>r</sub>)/T₀]</b> 增大。在几个温度下测出 I<sub>th</sub>，以 ln I<sub>th</sub> 对热力学温度 T 作直线，斜率的倒数就是特征温度 T₀。T₀ 越大，激光器对温度越不敏感。改变 TEC 设定温度后，要等实际温度稳定再测。</p>
-        <p><b>光电二极管</b>：反向偏置的硅光电二极管，光电流与入射功率成正比：I<sub>ph</sub> = R·P + I<sub>d</sub>，R 是响应度（A/W），I<sub>d</sub> 是没有光照时也存在的暗电流。量子效率 <b>η = R·hc/(eλ) = R × 1239.84/λ(nm)</b>。先挡光测暗电流；再在几个电流下，同一束光先用功率计测 P，再换成光电二极管测电流。功率很小时不扣除暗电流，算出的响应度会明显偏大。</p>
+      principle:`<p><b>P-I 特性</b>：注入电流小于阈值 I<sub>th</sub> 时，半导体激光器只有很弱的自发辐射；超过阈值后受激辐射占主导，输出功率随电流线性增大：${TX(String.raw`P=\eta_{\mathrm{s}}\left(I-I_{\mathrm{th}}\right)`,`<b>P = η<sub>s</sub>(I − I<sub>th</sub>)</b>`,1)}，η<sub>s</sub> 是斜率效率（W/A）。对线性段（本实验取 P ≥ ${PLIN} mW）做直线拟合，斜率就是 η<sub>s</sub>，与电流轴的交点就是 I<sub>th</sub>。</p>
+        <p><b>特征温度</b>：温度升高时载流子泄漏和俄歇复合增强，阈值按 ${TX(String.raw`I_{\mathrm{th}}(T)=I_{\mathrm{th}}(T_{\mathrm{r}})\exp\frac{T-T_{\mathrm{r}}}{T_0}`,`<b>I<sub>th</sub>(T) = I<sub>th</sub>(T<sub>r</sub>)·exp[(T − T<sub>r</sub>)/T₀]</b>`,1)} 增大。在几个温度下测出 I<sub>th</sub>，以 ln I<sub>th</sub> 对热力学温度 T 作直线，斜率的倒数就是特征温度 T₀。T₀ 越大，激光器对温度越不敏感。改变 TEC 设定温度后，要等实际温度稳定再测。</p>
+        <p><b>光电二极管</b>：反向偏置的硅光电二极管，光电流与入射功率成正比：${TX(String.raw`I_{\mathrm{ph}}=RP+I_{\mathrm{d}}`,`I<sub>ph</sub> = R·P + I<sub>d</sub>`)}，R 是响应度（A/W），I<sub>d</sub> 是没有光照时也存在的暗电流。量子效率 ${TX(String.raw`\eta=\frac{Rhc}{e\lambda}=\frac{1239.84\,R}{\lambda/\mathrm{nm}}`,`<b>η = R·hc/(eλ) = R × 1239.84/λ(nm)</b>`,1)}。先挡光测暗电流；再在几个电流下，同一束光先用功率计测 P，再换成光电二极管测电流。功率很小时不扣除暗电流，算出的响应度会明显偏大。</p>
         <p>不确定度：I<sub>th</sub>、η<sub>s</sub>、T₀ 和 R 的 A 类都来自直线拟合（I<sub>th</sub> 由截距和斜率的协方差传递）；R 再合成功率计校准误差 ${PM_ACC*100}% 的 B 类分量。额定输出 ${PMAX} mW，超过会损坏激光器，软件会禁止记录。</p>`,
       right:`<div class="canvas-wrap fill"><canvas id="${P}-bench"></canvas><div class="caption">装置示意</div></div>
       <div class="lab-grid">

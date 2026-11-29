@@ -63,12 +63,12 @@ const SP = (() => {
   function mount(el){
     el.innerHTML=labShell(P,{
       title:'分光计测光栅常数',
-      principle:`<p>平行光垂直照射光栅时，第 k 级主极大满足光栅方程 <b>d·sinφ = kλ</b>。用分光计测出汞灯绿线（λ = 546.1 nm）±1 级的位置，两者夹角的一半就是衍射角 φ，于是 <b>d = λ / sinφ</b>。</p>
-        <p>刻度盘中心和转轴不完全重合会产生“偏心差”，所以每个位置都要读<b>左右两个游标</b>：φ = ¼(|θ₁ − θ₁′| + |θ₂ − θ₂′|)，偏心差会相互抵消。光栅不垂直于入射光时，±1 级不对称，需要先用自准法把光栅调垂直。</p>
-        <p>标定完光栅常数后，再测一条没有标明波长的谱线：<b>λ = d̄ · sinφ</b>。d̄ 的不确定度会和这次的角度误差一起传到 λ 上：u(λ)/λ = √[(u<sub>d</sub>/d̄)² + (cotφ · u<sub>φ</sub>)²]。</p>
+      principle:`<p>平行光垂直照射光栅时，第 k 级主极大满足光栅方程 ${TX(String.raw`d\sin\varphi=k\lambda`,`<b>d·sinφ = kλ</b>`,1)}。用分光计测出汞灯绿线（λ = 546.1 nm）±1 级的位置，两者夹角的一半就是衍射角 φ，于是 ${TX(String.raw`d=\frac{\lambda}{\sin\varphi}`,`<b>d = λ / sinφ</b>`,1)}。</p>
+        <p>刻度盘中心和转轴不完全重合会产生“偏心差”，所以每个位置都要读<b>左右两个游标</b>：${TX(String.raw`\varphi=\frac{1}{4}\left(\left|\theta_1-\theta_1'\right|+\left|\theta_2-\theta_2'\right|\right)`,`φ = ¼(|θ₁ − θ₁′| + |θ₂ − θ₂′|)`,1)}，偏心差会相互抵消。光栅不垂直于入射光时，±1 级不对称，需要先用自准法把光栅调垂直。</p>
+        <p>标定完光栅常数后，再测一条没有标明波长的谱线：${TX(String.raw`\lambda=\bar{d}\sin\varphi`,`<b>λ = d̄ · sinφ</b>`,1)}。d̄ 的不确定度会和这次的角度误差一起传到 λ 上：${TX(String.raw`\frac{u(\lambda)}{\lambda}=\sqrt{\left(\frac{u_d}{\bar{d}}\right)^2+\left(\cot\varphi\cdot u_\varphi\right)^2}`,`u(λ)/λ = √[(u<sub>d</sub>/d̄)² + (cotφ · u<sub>φ</sub>)²]`,1)}。</p>
         <p><b>调节仪器</b>（按顺序）：① 转目镜看清分划板叉丝；② 载物台上放双面平面镜，用自准法：照亮的绿十字经镜面反射回来，调望远镜焦距使反射像清晰、无视差，望远镜就调到了无穷远；③ <b>各半调节</b>：反射像偏离上方横线的距离，一半由望远镜倾角螺丝消除，另一半由载物台调平螺丝消除；把载物台转 180° 用镜子另一面再调，反复几次直到两面的像都在上方横线上，望远镜光轴就垂直于仪器转轴；④ 望远镜对准平行光管，调平行光管焦距使狭缝像清晰，并把狭缝调窄；⑤ 放上光栅，用自准法调到光栅面垂直于入射光。没调好时谱线会模糊、变宽。</p>
         <p><b>读游标</b>：主刻度每格 0.5°，游标 30 格对应主刻度 29 格，最小读数 1′。先读游标零线左边的主刻度（注意是否过了半度），再找游标上与主刻度对得最齐的那条线，它的序号就是分数。</p>
-        <p>不确定度：A 类取各次 d 的平均值标准偏差；B 类由游标的仪器误差限 Δ<sub>仪</sub> = 1′ 估算，φ 由四个读数算出，u(φ) = Δ<sub>仪</sub>/(2√3)，再按 d = λ/sinφ 传递。</p>`,
+        <p>不确定度：A 类取各次 d 的平均值标准偏差；B 类由游标的仪器误差限 Δ<sub>仪</sub> = 1′ 估算，φ 由四个读数算出，${TX(String.raw`u(\varphi)=\frac{\Delta_{\text{仪}}}{2\sqrt{3}}`,`u(φ) = Δ<sub>仪</sub>/(2√3)`)}，再按 d = λ/sinφ 传递。</p>`,
       right:`<div class="canvas-wrap fill"><canvas id="${P}-bench"></canvas><div class="caption">分光计俯视图（示意）</div></div>
       <div class="lab-grid">
         <div class="canvas-wrap"><canvas id="${P}-view" class="eye"></canvas><div class="caption" id="${P}-cap">望远镜视场</div><div class="msg" id="${P}-msg"></div><div class="counter" id="${P}-counter"></div></div>

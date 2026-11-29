@@ -56,10 +56,10 @@ const PL = (() => {
   function mount(el){
     el.innerHTML=labShell(P,{
       title:'马吕斯定律与波片',
-      principle:`<p><b>马吕斯定律</b>：线偏振光通过检偏器后，光强 I = I₀cos²θ，θ 是光的振动方向与检偏器透振方向的夹角。实际偏振片不能完全消光，所以写成 <b>I = I<sub>min</sub> + (I<sub>max</sub> − I<sub>min</sub>)·cos²(θ − θ<sub>∥</sub>)</b>，θ 是检偏器转盘读数，θ<sub>∥</sub> 是检偏器与起偏器平行时的读数，I<sub>min</sub>/I<sub>max</sub> 叫消光比。转盘零点并没有对准起偏器，θ<sub>∥</sub> 要从数据里求出来。</p>
-        <p>数据处理：cos²(θ − θ<sub>∥</sub>) = ½[1 + cos2(θ − θ<sub>∥</sub>)]，把 I 写成 a₀ + a₁cos2θ + a₂sin2θ，用最小二乘求出 a₀、a₁、a₂，就得到 I<sub>max</sub>、I<sub>min</sub> 和 θ<sub>∥</sub> = ½·atan2(a₂, a₁)。再以 cos²(θ − θ<sub>∥</sub>) 为横轴、I 为纵轴作图，数据点落在一条直线上就验证了马吕斯定律。</p>
+      principle:`<p><b>马吕斯定律</b>：线偏振光通过检偏器后，光强 ${TX(String.raw`I=I_0\cos^2\theta`,`I = I₀cos²θ`)}，θ 是光的振动方向与检偏器透振方向的夹角。实际偏振片不能完全消光，所以写成 ${TX(String.raw`I=I_{\mathrm{min}}+\left(I_{\mathrm{max}}-I_{\mathrm{min}}\right)\cos^2\left(\theta-\theta_\parallel\right)`,`<b>I = I<sub>min</sub> + (I<sub>max</sub> − I<sub>min</sub>)·cos²(θ − θ<sub>∥</sub>)</b>`,1)}，θ 是检偏器转盘读数，θ<sub>∥</sub> 是检偏器与起偏器平行时的读数，I<sub>min</sub>/I<sub>max</sub> 叫消光比。转盘零点并没有对准起偏器，θ<sub>∥</sub> 要从数据里求出来。</p>
+        <p>数据处理：${TX(String.raw`\cos^2(\theta-\theta_\parallel)=\frac{1}{2}\left[1+\cos 2(\theta-\theta_\parallel)\right]`,`cos²(θ − θ<sub>∥</sub>) = ½[1 + cos2(θ − θ<sub>∥</sub>)]`)}，把 I 写成 ${TX(String.raw`a_0+a_1\cos 2\theta+a_2\sin 2\theta`,`a₀ + a₁cos2θ + a₂sin2θ`)}，用最小二乘求出 a₀、a₁、a₂，就得到 I<sub>max</sub>、I<sub>min</sub> 和 ${TX(String.raw`\theta_\parallel=\frac{1}{2}\operatorname{atan2}(a_2,a_1)`,`θ<sub>∥</sub> = ½·atan2(a₂, a₁)`)}。再以 cos²(θ − θ<sub>∥</sub>) 为横轴、I 为纵轴作图，数据点落在一条直线上就验证了马吕斯定律。</p>
         <p><b>波片</b>：波片使沿快轴、慢轴振动的两个分量产生相位差 δ。λ/4 波片 δ = 90°，λ/2 波片 δ = 180°。把波片放在两块正交的偏振片之间，转动波片到再次消光，这时波片的一个光轴与起偏器平行。从这个位置把波片转过 α 角：</p>
-        <p>· λ/4 波片：出射椭圆偏振光，长轴沿波片光轴。I<sub>min</sub>/I<sub>max</sub> = min(sin²α, cos²α) / max(sin²α, cos²α)；理想波片在 α = 45° 时产生圆偏振光。<br>· λ/2 波片：出射仍是线偏振光，I<sub>min</sub> ≈ 0，振动方向转过 2α。</p>
+        <p>· λ/4 波片：出射椭圆偏振光，长轴沿波片光轴。${TX(String.raw`\frac{I_{\mathrm{min}}}{I_{\mathrm{max}}}=\frac{\min(\sin^2\alpha,\cos^2\alpha)}{\max(\sin^2\alpha,\cos^2\alpha)}`,`I<sub>min</sub>/I<sub>max</sub> = min(sin²α, cos²α) / max(sin²α, cos²α)`)}；理想波片在 α = 45° 时产生圆偏振光。<br>· λ/2 波片：出射仍是线偏振光，I<sub>min</sub> ≈ 0，振动方向转过 2α。</p>
         <p>只测光强可以找出波片光轴的方向，但分不出哪条是快轴、哪条是慢轴，要用一片已知快轴的波片做补偿才能区分。</p>
         <p>不确定度：θ<sub>∥</sub> 的 A 类由最小二乘的协方差矩阵求出，B 类按游标 ${INST}° 取 ${INST}°/√3，两者合成。</p>`,
       right:`<div class="canvas-wrap fill"><canvas id="${P}-bench"></canvas><div class="caption">装置示意（沿光路看各转盘）</div></div>

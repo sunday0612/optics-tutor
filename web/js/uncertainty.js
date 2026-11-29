@@ -46,12 +46,13 @@ const Unc = (() => {
     return {n: values.length, mean: mean(values), uA, uB, u: combine(uA, uB)};
   }
   /* 结果区里的一段 HTML：sym 为物理量符号，unit 为单位 */
+  const tx = (t, h) => typeof TX === 'function' ? TX(t, h) : h;      // 导出报告时排成标准公式（见 core.js 的 TX）
   function html(sum, sym, unit){
     const p = v => v == null ? null : (+v.toPrecision(3)).toString();      // 中间量多留一位，便于对照最终的进位
     const f = format(sum.mean, sum.u, unit);
     const a = sum.uA == null ? '无法计算（只有 1 组）' : `${p(sum.uA)} ${unit}${cfg.tA === 't68' ? `（已乘 t₀.₆₈₃ = ${t68(sum.n - 1).toFixed(2)}）` : ''}`;
     const q = encodeURIComponent(JSON.stringify({mean: sum.mean, uA: sum.uA, uB: sum.uB, u: sum.u, n: sum.n}));   // 供“我先算”核对
-    return `<div class="unc" data-q="${q}">不确定度：u<sub>A</sub> = ${a}，u<sub>B</sub> = ${p(sum.uB)} ${unit}，u = √(u<sub>A</sub>² + u<sub>B</sub>²) = ${p(sum.u)} ${unit}${cfg.k === 2 ? `，扩展不确定度 U = 2u = ${p(2 * sum.u)} ${unit}` : ''}
+    return `<div class="unc" data-q="${q}">不确定度：${tx(String.raw`u_{\mathrm{A}}`, 'u<sub>A</sub>')} = ${a}，${tx(String.raw`u_{\mathrm{B}}`, 'u<sub>B</sub>')} = ${p(sum.uB)} ${unit}，${tx(String.raw`u=\sqrt{u_{\mathrm{A}}^2+u_{\mathrm{B}}^2}`, 'u = √(u<sub>A</sub>² + u<sub>B</sub>²)')} = ${p(sum.u)} ${unit}${cfg.k === 2 ? `，扩展不确定度 U = 2u = ${p(2 * sum.u)} ${unit}` : ''}
       ${budget(sum)}<div class="final">结果：<b>${sym} = ${f.text}</b>${cfg.k === 2 ? '（k = 2）' : ''}，相对不确定度 ${f.rel.toFixed(2)}%</div></div>`;
   }
   /* 误差预算：各分量对合成方差 u² 的贡献，告诉学生改进实验应该从哪一项下手 */

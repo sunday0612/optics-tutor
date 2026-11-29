@@ -101,4 +101,30 @@ class API(unittest.TestCase):
  def test_stats_corrupt_line(self):
   Path(server.LOG_FILE).write_text('bad json\n{"type":"quiz","data":[],"time":"today"}\n',encoding='utf-8')
   self.assertEqual(self.req('/api/stats')[0],200)
+class MathFormat(unittest.TestCase):
+ """v1.13.0：报告里的公式排成 Word 公式（OMML）和 MathML"""
+ def test_every_formula_in_pages_parses(self):
+  import re, mathfmt
+  root=Path(__file__).resolve().parents[1]/'web'/'js'; n=0
+  for f in root.glob('*.js'):
+   for tex in re.findall(r'String\.raw`([^`]*)`',f.read_text(encoding='utf-8')):
+    mathfmt.parse(re.sub(r'\$\{[^}]*\}','1',tex)); n+=1
+  self.assertGreater(n,100)
+ def test_xml_well_formed(self):
+  import mathfmt, xml.dom.minidom as md
+  for t in [r'n=\frac{\sin\frac{A+\delta_{\mathrm{min}}}{2}}{\sin\frac{A}{2}}', r"\sqrt[3]{x}+\bar{d}\left|\theta_1-\theta_1'\right|", r'\Gamma_{\text{比}}=\frac{N}{K}', r'A=180°-\varphi', r'P=\frac{P_0}{2}\operatorname{erfc}\left[\frac{\sqrt{2}(x-x_{\mathrm{c}})}{w}\right]']:
+   md.parseString(mathfmt.to_mathml(t,True))
+   md.parseString('<w:p xmlns:w="w" xmlns:m="m">%s</w:p>'%mathfmt.to_omml_para(t)[5:-6])
+ def test_errors(self):
+  import mathfmt
+  for t in [r'\frac{a}', 'x^', r'\nosuch', r'\left( x', '{a', 'a}', '']:
+   with self.assertRaises(mathfmt.MathError): mathfmt.parse(t)
+ def test_report_uses_math_and_falls_back(self):
+  import report, zipfile, io
+  rep={'title':'测试','sections':[{'h':'一、原理','blocks':[{'p':[{'t':'波长 '},{'m':r'\lambda=\frac{2\Delta d}{N}','t':'λ = 2Δd/N'}]},{'eq':r'R=\frac{D_m^2-D_n^2}{4(m-n)\lambda}','t':'R = ...'},{'eq':r'\frac{','t':'坏公式原样保留'}]}]}
+  h=report.build_html(rep)
+  self.assertIn('<mfrac>',h); self.assertIn('display="block"',h); self.assertIn('坏公式原样保留',h)
+  doc=zipfile.ZipFile(io.BytesIO(report.build_docx(rep))).read('word/document.xml').decode()
+  self.assertIn('<m:oMathPara>',doc); self.assertIn('<m:f>',doc); self.assertIn('坏公式原样保留',doc)
+  self.assertIn('xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"',doc)
 if __name__=='__main__':unittest.main()

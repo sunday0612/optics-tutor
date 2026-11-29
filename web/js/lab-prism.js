@@ -59,12 +59,12 @@ const PM = (() => {
   function mount(el){
     el.innerHTML=labShell(P,{
       title:'分光计测三棱镜折射率（最小偏向角法）',
-      principle:`<p>光线经三棱镜两次折射后偏离原方向的角度叫<b>偏向角 δ</b>。转动棱镜改变入射角 i₁ 时，δ 先减小后增大；当光线在棱镜内平行于底边（i₁ = i₂′，光路对称）时 δ 最小，称为<b>最小偏向角 δ<sub>min</sub></b>，此时 <b>n = sin[(A + δ<sub>min</sub>)/2] / sin(A/2)</b>，A 是棱镜顶角。</p>
+      principle:`<p>光线经三棱镜两次折射后偏离原方向的角度叫<b>偏向角 δ</b>。转动棱镜改变入射角 i₁ 时，δ 先减小后增大；当光线在棱镜内平行于底边（i₁ = i₂′，光路对称）时 δ 最小，称为<b>最小偏向角 δ<sub>min</sub></b>，此时 ${TX(String.raw`n=\frac{\sin\frac{A+\delta_{\mathrm{min}}}{2}}{\sin\frac{A}{2}}`,`<b>n = sin[(A + δ<sub>min</sub>)/2] / sin(A/2)</b>`,1)}，A 是棱镜顶角。</p>
         <p><b>调平三棱镜</b>：分光计已调好（望远镜对无穷远调焦、光轴垂直于转轴）。把棱镜的一个光学面垂直于两个调平螺丝的连线放好，于是螺丝 b₁ 只改变 AB 面的倾斜、螺丝 b₂ 只改变 AC 面的倾斜。用自准法看两个面反射回来的绿十字像，分别调对应的螺丝，让像落在分划板<b>上方</b>横线上。</p>
-        <p><b>自准法测顶角</b>：载物台固定不动，转望远镜先后正对 AB 面、AC 面（反射十字像与上方叉丝交点重合），两次方位差为 φ，<b>A = 180° − φ</b>。每次读左右两个游标取平均，消除度盘偏心差。<b>两次之间不能碰载物台</b>，否则 φ 里混进了棱镜转过的角度。</p>
+        <p><b>自准法测顶角</b>：载物台固定不动，转望远镜先后正对 AB 面、AC 面（反射十字像与上方叉丝交点重合），两次方位差为 φ，${TX(String.raw`A=180°-\varphi`,`<b>A = 180° − φ</b>`,1)}。每次读左右两个游标取平均，消除度盘偏心差。<b>两次之间不能碰载物台</b>，否则 φ 里混进了棱镜转过的角度。</p>
         <p><b>测最小偏向角</b>：用眼睛先找到折射出来的谱线，再转载物台、用望远镜跟住绿线，直到绿线停下并开始反向——转折点就是最小偏向位置，读出此时望远镜的读数；然后取下棱镜，读直射光（狭缝像）的位置，两者之差就是 δ<sub>min</sub>。</p>
-        <p>不确定度：A 与 δ<sub>min</sub> 都由两个读数差的平均得到，u<sub>B</sub> = Δ<sub>仪</sub>/√3（Δ<sub>仪</sub> = 1′）；再按 ∂n/∂δ = cos[(A+δ)/2] / [2 sin(A/2)]、∂n/∂A = −sin(δ/2) / [2 sin²(A/2)]（角度用弧度）传递到 n。</p>
-        <p><b>选做（色散）</b>：再测几条汞谱线的最小偏向角，作 n − 1/λ² 图，近似是直线：<b>n = a + b/λ²</b>（柯西公式）。</p>`,
+        <p>不确定度：A 与 δ<sub>min</sub> 都由两个读数差的平均得到，${TX(String.raw`u_{\mathrm{B}}=\frac{\Delta_{\text{仪}}}{\sqrt{3}}`,`u<sub>B</sub> = Δ<sub>仪</sub>/√3`)}（Δ<sub>仪</sub> = 1′）；再按 ${TX(String.raw`\frac{\partial n}{\partial\delta}=\frac{\cos\frac{A+\delta}{2}}{2\sin\frac{A}{2}}`,`∂n/∂δ = cos[(A+δ)/2] / [2 sin(A/2)]`,1)}、${TX(String.raw`\frac{\partial n}{\partial A}=-\frac{\sin\frac{\delta}{2}}{2\sin^2\frac{A}{2}}`,`∂n/∂A = −sin(δ/2) / [2 sin²(A/2)]`,1)}（角度用弧度）传递到 n。</p>
+        <p><b>选做（色散）</b>：再测几条汞谱线的最小偏向角，作 n − 1/λ² 图，近似是直线：${TX(String.raw`n=a+\frac{b}{\lambda^2}`,`<b>n = a + b/λ²</b>`,1)}（柯西公式）。</p>`,
       right:`<div class="canvas-wrap fill"><canvas id="${P}-bench"></canvas><div class="caption">分光计俯视图（示意）</div></div>
       <div class="lab-grid">
         <div class="canvas-wrap"><canvas id="${P}-view" class="eye"></canvas><div class="caption" id="${P}-cap">望远镜视场</div><div class="msg" id="${P}-msg"></div><div class="counter" id="${P}-counter"></div></div>

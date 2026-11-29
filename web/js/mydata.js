@@ -24,6 +24,7 @@ const MyData = (() => {
     if (m >= 60 || s >= 60) return NaN;
     return d + m / 60 + s / 3600;
   }
+  const TXF = typeof TX === 'function' ? TX : (t, h) => h;      // 公式标注（core.js），导出报告时排成标准形式
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   const median = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
   const p3 = v => (+(+v).toPrecision(3)).toString();
@@ -86,9 +87,9 @@ const MyData = (() => {
 
   /* ---------- 迈克尔逊干涉仪 ---------- */
   SPECS.michelson = {P: 'umi', title: '迈克尔逊干涉仪测波长（实测数据）', ai: '迈克尔逊干涉仪测 He-Ne 激光波长（及钠光双线波长差）',
-    principle: `<p>M₁ 每移动 λ/2，中心冒出或缩进一个环：<b>λ = 2Δd / ΔN</b>。把 n 次读数分成前后两半，第 i 次与第 i + n/2 次相减（逐差法），每组得到一个 λ，再求平均。</p>
-      <p>不确定度：A 类取各组 λ 的平均值标准偏差；B 类由鼓轮仪器误差限 Δ<sub>仪</sub> 估算，两次读数相减 u(Δd) = √2·Δ<sub>仪</sub>/√3，按 λ ∝ Δd 传递。</p>
-      <p>钠光双线：相邻两次视见度最低之间 M₁ 移动 Δd，<b>Δλ = λ̄²/(2Δd)</b>，λ̄ = 589.3 nm。连续记录多次最低位置，同样用逐差法求 Δd。</p>`,
+    principle: `<p>M₁ 每移动 λ/2，中心冒出或缩进一个环：${TXF(String.raw`\lambda=\frac{2\Delta d}{\Delta N}`,`<b>λ = 2Δd / ΔN</b>`,1)}。把 n 次读数分成前后两半，第 i 次与第 i + n/2 次相减（逐差法），每组得到一个 λ，再求平均。</p>
+      <p>不确定度：A 类取各组 λ 的平均值标准偏差；B 类由鼓轮仪器误差限 Δ<sub>仪</sub> 估算，两次读数相减 ${TXF(String.raw`u(\Delta d)=\frac{\sqrt{2}\,\Delta_{\text{仪}}}{\sqrt{3}}`,`u(Δd) = √2·Δ<sub>仪</sub>/√3`)}，按 λ ∝ Δd 传递。</p>
+      <p>钠光双线：相邻两次视见度最低之间 M₁ 移动 Δd，${TXF(String.raw`\Delta\lambda=\frac{\bar{\lambda}^2}{2\Delta d}`,`<b>Δλ = λ̄²/(2Δd)</b>`,1)}，λ̄ = 589.3 nm。连续记录多次最低位置，同样用逐差法求 Δd。</p>`,
     groups: [
       {id: 'he', name: '测波长', desc: '每数过一定环数（如 50 环）记一次鼓轮读数。N 填从第一次记录起累计的环数，第一行 N = 0。',
         params: [{k: 'inst', label: '鼓轮仪器误差限', unit: 'mm', def: '0.0001'}, {k: 'ref', label: '参考波长（可不填）', unit: 'nm', def: '632.8', opt: true}],
@@ -147,9 +148,9 @@ const MyData = (() => {
 
   /* ---------- 牛顿环与劈尖 ---------- */
   SPECS.newton = {P: 'unr', title: '牛顿环测曲率半径（实测数据）', ai: '牛顿环测平凸透镜曲率半径（及劈尖测细丝直径）',
-    principle: `<p>第 k 级暗环直径 D<sub>k</sub> 满足 D<sub>k</sub>² = 4kRλ（理想接触时）。接触点有灰尘或形变时会多出一个常数项，所以用两环之差：<b>R = (D<sub>m</sub>² − D<sub>n</sub>²) / [4(m − n)λ]</b>（逐差法），也可以对 D<sub>k</sub>² − k 作直线拟合，斜率 = 4Rλ。</p>
-      <p>不确定度：A 类取各组 R 的平均值标准偏差；B 类由读数显微镜仪器误差限传递，u(D) = √2·Δ<sub>仪</sub>/√3。</p>
-      <p>劈尖：相邻暗纹间距 b，棱边到细丝距离 L，细丝直径 <b>d = Lλ/(2b)</b>。</p>`,
+    principle: `<p>第 k 级暗环直径 D<sub>k</sub> 满足 ${TXF(String.raw`D_k^2=4kR\lambda`,`D<sub>k</sub>² = 4kRλ`)}（理想接触时）。接触点有灰尘或形变时会多出一个常数项，所以用两环之差：${TXF(String.raw`R=\frac{D_m^2-D_n^2}{4(m-n)\lambda}`,`<b>R = (D<sub>m</sub>² − D<sub>n</sub>²) / [4(m − n)λ]</b>`,1)}（逐差法），也可以对 D<sub>k</sub>² − k 作直线拟合，斜率 = 4Rλ。</p>
+      <p>不确定度：A 类取各组 R 的平均值标准偏差；B 类由读数显微镜仪器误差限传递，${TXF(String.raw`u(D)=\frac{\sqrt{2}\,\Delta_{\text{仪}}}{\sqrt{3}}`,`u(D) = √2·Δ<sub>仪</sub>/√3`)}。</p>
+      <p>劈尖：相邻暗纹间距 b，棱边到细丝距离 L，细丝直径 ${TXF(String.raw`d=\frac{L\lambda}{2b}`,`<b>d = Lλ/(2b)</b>`,1)}。</p>`,
     groups: [
       {id: 'ring', name: '牛顿环', desc: '每一行填一个环：级次 k，叉丝在左侧、右侧与该暗环相切时的读数。级次要真实（从中心数起），逐差时按级次从小到大配对。',
         params: [{k: 'lam', label: '光源波长 λ', unit: 'nm', def: '589.3'}, {k: 'inst', label: '读数显微镜仪器误差限', unit: 'mm', def: '0.005'}, {k: 'ref', label: '参考 R（可不填）', unit: 'm', def: '', opt: true}],
@@ -218,9 +219,9 @@ const MyData = (() => {
   /* ---------- 分光计与光栅 ---------- */
   const ANG = k => ({k, kind: 'ang'});
   SPECS.grating = {P: 'usp', title: '分光计测光栅常数与谱线波长（实测数据）', ai: '分光计测光栅常数（汞灯）及未知谱线波长',
-    principle: `<p>平行光垂直入射光栅时，第 k 级主极大满足 d·sinφ = kλ。用左右两个游标分别读出 +1 级和 −1 级的角位置，<b>φ = (|θ₁ − θ₁′| + |θ₂ − θ₂′|)/4</b>，两个游标取平均消除度盘偏心差。</p>
-      <p>先用已知波长（如汞绿线 546.1 nm）求光栅常数 <b>d = λ/sinφ</b>，再测其他谱线：<b>λ = d·sinφ</b>。</p>
-      <p>不确定度：B 类 u(φ) = Δ<sub>仪</sub>/(2√3)，按 d = λ/sinφ 传递为 d·cotφ·u(φ)；待测波长由 u(d)·sinφ 与 d·cosφ·u(φ) 合成。</p>
+    principle: `<p>平行光垂直入射光栅时，第 k 级主极大满足 ${TXF(String.raw`d\sin\varphi=k\lambda`,`d·sinφ = kλ`)}。用左右两个游标分别读出 +1 级和 −1 级的角位置，${TXF(String.raw`\varphi=\frac{\left|\theta_1-\theta_1'\right|+\left|\theta_2-\theta_2'\right|}{4}`,`<b>φ = (|θ₁ − θ₁′| + |θ₂ − θ₂′|)/4</b>`,1)}，两个游标取平均消除度盘偏心差。</p>
+      <p>先用已知波长（如汞绿线 546.1 nm）求光栅常数 ${TXF(String.raw`d=\frac{\lambda}{\sin\varphi}`,`<b>d = λ/sinφ</b>`,1)}，再测其他谱线：${TXF(String.raw`\lambda=d\sin\varphi`,`<b>λ = d·sinφ</b>`,1)}。</p>
+      <p>不确定度：B 类 ${TXF(String.raw`u(\varphi)=\frac{\Delta_{\text{仪}}}{2\sqrt{3}}`,`u(φ) = Δ<sub>仪</sub>/(2√3)`)}，按 d = λ/sinφ 传递为 d·cotφ·u(φ)；待测波长由 u(d)·sinφ 与 d·cosφ·u(φ) 合成。</p>
       <p>角度可以写成 164°31′、164 31 或 164.52（度）。</p>`,
     groups: [
       {id: 'cal', name: '测光栅常数', desc: '用已知谱线测量。每一行是一次完整测量：+1 级时左、右游标读数，−1 级时左、右游标读数。建议重复 3 次。',
@@ -283,9 +284,9 @@ const MyData = (() => {
   const PRISM_EX = {A: 60.0333, a: 1.6225, b: 12500, z: 161.25};
   const prismDev = l => { const n = PRISM_EX.a + PRISM_EX.b / (l * l), A = rad(PRISM_EX.A); return deg(2 * Math.asin(n * Math.sin(A / 2))) - PRISM_EX.A; };
   SPECS.prism = {P: 'upm', title: '分光计测三棱镜折射率（实测数据）', ai: '分光计用最小偏向角法测三棱镜折射率（汞灯）',
-    principle: `<p>自准法测顶角：载物台不动，望远镜先后正对 AB、AC 两个光学面，两次方位差 φ = (|θ₁ − θ₁′| + |θ₂ − θ₂′|)/2，<b>A = 180° − φ</b>。</p>
-      <p>最小偏向角：δ<sub>min</sub> = (|θ − θ₀| + |θ′ − θ₀′|)/2，θ、θ′ 为最小偏向位置的左右游标读数，θ₀、θ₀′ 为直射光位置。<b>n = sin[(A + δ<sub>min</sub>)/2] / sin(A/2)</b>。</p>
-      <p>不确定度：A、δ 的 B 类 u = Δ<sub>仪</sub>/√3，再按 ∂n/∂A = −sin(δ/2)/[2sin²(A/2)]、∂n/∂δ = cos[(A+δ)/2]/[2sin(A/2)] 传递。测了 3 条以上谱线时作 n − 1/λ² 图（柯西公式 n = a + b/λ²）。</p>
+    principle: `<p>自准法测顶角：载物台不动，望远镜先后正对 AB、AC 两个光学面，两次方位差 ${TXF(String.raw`\varphi=\frac{\left|\theta_1-\theta_1'\right|+\left|\theta_2-\theta_2'\right|}{2}`,`φ = (|θ₁ − θ₁′| + |θ₂ − θ₂′|)/2`,1)}，${TXF(String.raw`A=180°-\varphi`,`<b>A = 180° − φ</b>`,1)}。</p>
+      <p>最小偏向角：${TXF(String.raw`\delta_{\mathrm{min}}=\frac{\left|\theta-\theta_0\right|+\left|\theta'-\theta_0'\right|}{2}`,`δ<sub>min</sub> = (|θ − θ₀| + |θ′ − θ₀′|)/2`,1)}，θ、θ′ 为最小偏向位置的左右游标读数，θ₀、θ₀′ 为直射光位置。${TXF(String.raw`n=\frac{\sin\frac{A+\delta_{\mathrm{min}}}{2}}{\sin\frac{A}{2}}`,`<b>n = sin[(A + δ<sub>min</sub>)/2] / sin(A/2)</b>`,1)}。</p>
+      <p>不确定度：A、δ 的 B 类 u = Δ<sub>仪</sub>/√3，再按 ${TXF(String.raw`\frac{\partial n}{\partial A}=-\frac{\sin\frac{\delta}{2}}{2\sin^2\frac{A}{2}}`,`∂n/∂A = −sin(δ/2)/[2sin²(A/2)]`,1)}、${TXF(String.raw`\frac{\partial n}{\partial\delta}=\frac{\cos\frac{A+\delta}{2}}{2\sin\frac{A}{2}}`,`∂n/∂δ = cos[(A+δ)/2]/[2sin(A/2)]`,1)} 传递。测了 3 条以上谱线时作 n − 1/λ² 图（柯西公式 ${TXF(String.raw`n=a+\frac{b}{\lambda^2}`,`n = a + b/λ²`)}）。</p>
       <p>角度可以写成 164°31′、164 31 或 164.52（度）。</p>`,
     groups: [
       {id: 'apex', name: '测顶角', desc: '自准法：每行一组——望远镜正对 AB 面时的左、右游标读数，再正对 AC 面时的左、右游标读数。两次之间不要碰载物台。建议 2～3 组。',
@@ -363,9 +364,9 @@ const MyData = (() => {
 
   /* ---------- 光纤 ---------- */
   SPECS.fiber = {P: 'ufb', title: '光纤耦合效率、弯曲损耗与远场发散角（实测数据）', ai: '光纤耦合效率、弯曲损耗与远场发散角',
-    principle: `<p><b>耦合效率</b> η = P<sub>出</sub>/P<sub>入</sub>，耦合损耗 = −10·lg η（dB）。</p>
-      <p><b>弯曲损耗</b>：光纤在半径 R 的圆柱上绕 N 圈，与伸直时的基准 P₀ 比较，每圈损耗 L = 10·lg(P₀/P)/N（dB/圈）。绕前、取下后各测一次基准，变化不应超过 3%。损耗随 R 近似按 L ∝ √R·e<sup>−cR</sup> 变化，对 ln(L/√R) − R 作直线拟合求 c。</p>
-      <p><b>远场发散角</b>：在不同距离 L 处测光斑半径 r，直线拟合斜率即半发散角 θ；单模光纤的模场直径 MFD ≈ 2λ/(πθ)。</p>`,
+    principle: `<p><b>耦合效率</b> ${TXF(String.raw`\eta=\frac{P_{\text{出}}}{P_{\text{入}}}`,`η = P<sub>出</sub>/P<sub>入</sub>`)}，耦合损耗 = −10·lg η（dB）。</p>
+      <p><b>弯曲损耗</b>：光纤在半径 R 的圆柱上绕 N 圈，与伸直时的基准 P₀ 比较，每圈损耗 ${TXF(String.raw`L=\frac{10}{N}\lg\frac{P_0}{P}`,`L = 10·lg(P₀/P)/N`)}（dB/圈）。绕前、取下后各测一次基准，变化不应超过 3%。损耗随 R 近似按 ${TXF(String.raw`L\propto\sqrt{R}\,\mathrm{e}^{-cR}`,`L ∝ √R·e<sup>−cR</sup>`)} 变化，对 ln(L/√R) − R 作直线拟合求 c。</p>
+      <p><b>远场发散角</b>：在不同距离 L 处测光斑半径 r，直线拟合斜率即半发散角 θ；单模光纤的模场直径 ${TXF(String.raw`\mathrm{MFD}\approx\frac{2\lambda}{\pi\theta}`,`MFD ≈ 2λ/(πθ)`)}。</p>`,
     groups: [
       {id: 'cpl', name: '耦合效率', desc: '每次调好耦合后，记入射到光纤前的功率和光纤出射功率（单位相同即可）。',
         params: [{k: 'acc', label: '功率计误差限', unit: '%', def: '3'}],
@@ -441,8 +442,8 @@ const MyData = (() => {
 
   /* ---------- 偏振 ---------- */
   SPECS.polar = {P: 'upl', title: '马吕斯定律与波片（实测数据）', ai: '验证马吕斯定律并鉴别波片',
-    principle: `<p><b>马吕斯定律</b>：I = I<sub>min</sub> + (I<sub>max</sub> − I<sub>min</sub>)·cos²(θ − θ<sub>∥</sub>)。写成 I = a₀ + a₁cos2θ + a₂sin2θ 作线性最小二乘拟合，求出 I<sub>max</sub>、I<sub>min</sub>、消光比和检偏器与起偏器平行时的读数 θ<sub>∥</sub>。</p>
-      <p><b>波片</b>：起偏、检偏正交消光后放入波片，转到消光位置，再把波片转过 α，转动检偏器找出射光的 I<sub>max</sub>、I<sub>min</sub>。理想 λ/4 波片的 I<sub>min</sub>/I<sub>max</sub> = min(tan²α, cot²α)（α = 45° 时为圆偏振，比值为 1）；理想 λ/2 波片出射线偏振光，比值接近 0。</p>`,
+    principle: `<p><b>马吕斯定律</b>：${TXF(String.raw`I=I_{\mathrm{min}}+\left(I_{\mathrm{max}}-I_{\mathrm{min}}\right)\cos^2\left(\theta-\theta_\parallel\right)`,`I = I<sub>min</sub> + (I<sub>max</sub> − I<sub>min</sub>)·cos²(θ − θ<sub>∥</sub>)`,1)}。写成 ${TXF(String.raw`I=a_0+a_1\cos 2\theta+a_2\sin 2\theta`,`I = a₀ + a₁cos2θ + a₂sin2θ`)} 作线性最小二乘拟合，求出 I<sub>max</sub>、I<sub>min</sub>、消光比和检偏器与起偏器平行时的读数 θ<sub>∥</sub>。</p>
+      <p><b>波片</b>：起偏、检偏正交消光后放入波片，转到消光位置，再把波片转过 α，转动检偏器找出射光的 I<sub>max</sub>、I<sub>min</sub>。理想 λ/4 波片的 ${TXF(String.raw`\frac{I_{\mathrm{min}}}{I_{\mathrm{max}}}=\min(\tan^2\alpha,\cot^2\alpha)`,`I<sub>min</sub>/I<sub>max</sub> = min(tan²α, cot²α)`)}（α = 45° 时为圆偏振，比值为 1）；理想 λ/2 波片出射线偏振光，比值接近 0。</p>`,
     groups: [
       {id: 'malus', name: '马吕斯定律', desc: '检偏器转一圈或半圈，每隔 10°～20° 记一次光强。角度分布要超过半圈。',
         params: [{k: 'inst', label: '转盘仪器误差限', unit: '°', def: '0.1'}],
@@ -510,9 +511,9 @@ const MyData = (() => {
 
   /* ---------- 半导体激光器与光电二极管 ---------- */
   SPECS.laser = {P: 'uld', title: '半导体激光器 P–I 特性与光电二极管响应度（实测数据）', ai: '半导体激光器 P–I 特性、阈值电流、特征温度与光电二极管响应度',
-    principle: `<p><b>P–I 特性</b>：电流超过阈值 I<sub>th</sub> 后输出功率近似线性增长。对阈值以上的点作直线拟合 P = η(I − I<sub>th</sub>)，斜率 η 为斜率效率（W/A），外微分量子效率 η<sub>d</sub> = η·λ/1239.84（λ 以 nm 计）。</p>
-      <p><b>特征温度</b>：I<sub>th</sub>(T) = I₀·e<sup>T/T₀</sup>，对 ln I<sub>th</sub> − T（开尔文）作直线拟合，T₀ = 1/斜率。</p>
-      <p><b>光电二极管</b>：光电流 I<sub>ph</sub> 与入射功率成正比，响应度 R = ΔI<sub>ph</sub>/ΔP（A/W），量子效率 = R·1239.84/λ。</p>`,
+    principle: `<p><b>P–I 特性</b>：电流超过阈值 I<sub>th</sub> 后输出功率近似线性增长。对阈值以上的点作直线拟合 ${TXF(String.raw`P=\eta\left(I-I_{\mathrm{th}}\right)`,`P = η(I − I<sub>th</sub>)`,1)}，斜率 η 为斜率效率（W/A），外微分量子效率 ${TXF(String.raw`\eta_{\mathrm{d}}=\frac{\eta\,\lambda}{1239.84}`,`η<sub>d</sub> = η·λ/1239.84`)}（λ 以 nm 计）。</p>
+      <p><b>特征温度</b>：${TXF(String.raw`I_{\mathrm{th}}(T)=I_0\,\mathrm{e}^{T/T_0}`,`I<sub>th</sub>(T) = I₀·e<sup>T/T₀</sup>`,1)}，对 ln I<sub>th</sub> − T（开尔文）作直线拟合，T₀ = 1/斜率。</p>
+      <p><b>光电二极管</b>：光电流 I<sub>ph</sub> 与入射功率成正比，响应度 ${TXF(String.raw`R=\frac{\Delta I_{\mathrm{ph}}}{\Delta P}`,`R = ΔI<sub>ph</sub>/ΔP`)}（A/W），量子效率 = R·1239.84/λ。</p>`,
     groups: [
       {id: 'pi', name: 'P–I 特性', desc: '每一行：温度 T（°C）、驱动电流 I（mA）、输出功率 P（mW）。可以录入多个温度，用来求特征温度 T₀。',
         params: [{k: 'lam', label: '激光波长', unit: 'nm', def: '650'}, {k: 'plin', label: '线性段功率下限（可不填）', unit: 'mW', def: '', opt: true}],
@@ -603,8 +604,8 @@ const MyData = (() => {
     return {...v, u, n, lo, hi, reach, resid, why, reliable: !why.length};
   }
   SPECS.beam = {P: 'ubm', title: '激光光束半径、发散角与 M²（实测数据）', ai: '刀口法测激光光束半径、束腰、发散角与 M²',
-    principle: `<p><b>刀口法</b>：刀片横向推进挡光，透过功率 P(x) = (P₀/2)·erfc[√2(x − x<sub>c</sub>)/w]，对 P–x 数据作误差函数拟合得到光斑半径 w（1/e² 半径）。</p>
-      <p><b>束腰与 M²</b>：在多个位置 z 测 w，把 w² 写成 a + bz + cz² 作最小二乘拟合：z₀ = −b/(2c)，W₀² = a − b²/(4c)，半发散角 √c，z<sub>R</sub> = W₀/√c，<b>M² = πW₀√c/λ</b>。测量点应分布在束腰两侧，并有离束腰一个瑞利长度以外的点（参照 ISO 11146 对测点分布的要求）。</p>
+    principle: `<p><b>刀口法</b>：刀片横向推进挡光，透过功率 ${TXF(String.raw`P(x)=\frac{P_0}{2}\operatorname{erfc}\left[\frac{\sqrt{2}\left(x-x_{\mathrm{c}}\right)}{w}\right]`,`P(x) = (P₀/2)·erfc[√2(x − x<sub>c</sub>)/w]`,1)}，对 P–x 数据作误差函数拟合得到光斑半径 w（1/e² 半径）。</p>
+      <p><b>束腰与 M²</b>：在多个位置 z 测 w，把 w² 写成 a + bz + cz² 作最小二乘拟合：${TXF(String.raw`z_0=-\frac{b}{2c}`,`z₀ = −b/(2c)`)}，${TXF(String.raw`W_0^2=a-\frac{b^2}{4c}`,`W₀² = a − b²/(4c)`)}，半发散角 √c，${TXF(String.raw`z_{\mathrm{R}}=\frac{W_0}{\sqrt{c}}`,`z<sub>R</sub> = W₀/√c`)}，${TXF(String.raw`M^2=\frac{\pi W_0\sqrt{c}}{\lambda}`,`<b>M² = πW₀√c/λ</b>`,1)}。测量点应分布在束腰两侧，并有离束腰一个瑞利长度以外的点（参照 ISO 11146 对测点分布的要求）。</p>
       <p><b>适用范围</b>：这里的光斑半径是把刀口曲线按理想高斯分布拟合得到的 1/e² 半径，所以 M² 是<b>近高斯光束的教学估计</b>。ISO 11146 用光强分布的二阶矩定义束宽；对接近基模（TEM₀₀）的光束两者基本一致，对多模或明显非高斯的光束（如未整形的半导体激光）会有偏差。要按标准报告 M²，需要先验证刀口束宽与二阶矩束宽在所测光束上等效。</p>
       <p>如果你用光束分析仪或其他方法直接得到了各位置的 w，可以在“直接输入光斑半径”中录入。</p>`,
     groups: [
@@ -658,8 +659,8 @@ const MyData = (() => {
 
   /* ---------- 光具座测焦距 ---------- */
   SPECS.lens = {P: 'uln', title: '光具座测凸透镜焦距（实测数据）', ai: '光具座测凸透镜焦距（物距像距法、二次成像法、自准法）',
-    principle: `<p><b>物距像距法</b>：u、v 分别为物、像到透镜的距离，<b>f = uv/(u + v)</b>。</p>
-      <p><b>二次成像法（贝塞尔法）</b>：物与屏的距离 D 固定（D > 4f），移动透镜两次成清晰像，两次透镜位置相距 d，<b>f = (D² − d²)/(4D)</b>。不需要知道透镜主面的位置，是最常用的方法。</p>
+    principle: `<p><b>物距像距法</b>：u、v 分别为物、像到透镜的距离，${TXF(String.raw`f=\frac{uv}{u+v}`,`<b>f = uv/(u + v)</b>`,1)}。</p>
+      <p><b>二次成像法（贝塞尔法）</b>：物与屏的距离 D 固定（D > 4f），移动透镜两次成清晰像，两次透镜位置相距 d，${TXF(String.raw`f=\frac{D^2-d^2}{4D}`,`<b>f = (D² − d²)/(4D)</b>`,1)}。不需要知道透镜主面的位置，是最常用的方法。</p>
       <p><b>自准法</b>：透镜后放平面镜，物屏上出现清晰的倒像时，物到透镜的距离就是 f。透镜架读数指标与主面不重合，透镜转 180° 再测一次，两次平均消去这个偏差。</p>
       <p>不确定度：各方法 A 类取多次结果的平均值标准偏差；B 类由导轨刻度仪器误差限（每个读数 Δ<sub>仪</sub>/√3）按公式传递。</p>`,
     groups: [
@@ -722,10 +723,10 @@ const MyData = (() => {
 
   /* ---------- 望远镜 ---------- */
   SPECS.telescope = {P: 'uts', title: '望远镜放大率与视场测量（实测数据）', ai: '望远镜放大率（比较法、出瞳法）与视场测量',
-    principle: `<p><b>比较法</b>：一只眼睛通过望远镜、另一只眼睛直接看远处的标尺，数出望远镜里 K 块对应直接看到的 N 块，Γ比 = N/K。</p>
-      <p><b>出瞳法</b>：望远镜对着明亮的毛玻璃，在目镜后找到光斑最小、边缘最清晰的位置（出射光瞳），Γ瞳 = D/D′，D 为物镜通光口径，D′ 为出瞳直径。</p>
-      <p><b>视场</b>：读出视场两侧边缘对应的标尺读数 x₁、x₂，物方视场角 2ω = 2·arctan[(x₂ − x₁)/(2L)]，L 为标尺到物镜的距离。</p>
-      <p><b>有限远的修正</b>：标尺不在无穷远时，调焦后镜筒变长，测得的放大率比 f₀/fₑ 大。换算到无穷远：Γ∞ = Γ瞳·(L − f₀)/L；比较法中直接看标尺的眼睛比物镜远 ℓ，Γ∞ = Γ比·(L − f₀)/(L + ℓ)。</p>
+    principle: `<p><b>比较法</b>：一只眼睛通过望远镜、另一只眼睛直接看远处的标尺，数出望远镜里 K 块对应直接看到的 N 块，${TXF(String.raw`\Gamma_{\text{比}}=\frac{N}{K}`,`Γ比 = N/K`)}。</p>
+      <p><b>出瞳法</b>：望远镜对着明亮的毛玻璃，在目镜后找到光斑最小、边缘最清晰的位置（出射光瞳），${TXF(String.raw`\Gamma_{\text{瞳}}=\frac{D}{D'}`,`Γ瞳 = D/D′`)}，D 为物镜通光口径，D′ 为出瞳直径。</p>
+      <p><b>视场</b>：读出视场两侧边缘对应的标尺读数 x₁、x₂，物方视场角 ${TXF(String.raw`2\omega=2\arctan\frac{x_2-x_1}{2L}`,`2ω = 2·arctan[(x₂ − x₁)/(2L)]`,1)}，L 为标尺到物镜的距离。</p>
+      <p><b>有限远的修正</b>：标尺不在无穷远时，调焦后镜筒变长，测得的放大率比 f₀/fₑ 大。换算到无穷远：${TXF(String.raw`\Gamma_\infty=\Gamma_{\text{瞳}}\frac{L-f_0}{L}`,`Γ∞ = Γ瞳·(L − f₀)/L`,1)}；比较法中直接看标尺的眼睛比物镜远 ℓ，${TXF(String.raw`\Gamma_\infty=\Gamma_{\text{比}}\frac{L-f_0}{L+\ell}`,`Γ∞ = Γ比·(L − f₀)/(L + ℓ)`,1)}。</p>
       <p>不确定度：比较法 B 类按估读（默认 0.2 块）；出瞳法按卡尺和光斑直径的估读；视场按边缘估读。A 类取多次测量的标准偏差。</p>`,
     groups: [
       {id: 'cmp', name: '比较法', desc: '每一行一次读数：望远镜里 K 块，对应直接看到的 N 块（可以带小数）。参数里的标称焦距和距离用于换算到无穷远、与 f₀/fₑ 比较，可以不填。',

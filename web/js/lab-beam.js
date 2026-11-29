@@ -33,9 +33,9 @@ const BM = (() => {
   function mount(el){
     el.innerHTML=labShell(P,{
       title:'激光光束半径、发散角与 M²',
-      principle:`<p>He-Ne 激光的横截面光强接近高斯分布 I(r) = I₀·exp(−2r²/w²)，<b>光斑半径 w</b> 是光强降到中心 1/e²（13.5%）处的半径。光束沿传播方向按双曲线变化：<b>w(z)² = W₀²[1 + ((z − z₀)/z<sub>R</sub>)²]</b>，W₀ 是束腰半径，z₀ 是束腰位置，z<sub>R</sub> = πW₀²/(M²λ) 是瑞利长度。远场全发散角 θ = 2M²λ/(πW₀)。理想高斯光束 M² = 1，实际激光略大于 1。</p>
-        <p><b>刀口法</b>：刀片垂直光束横向推进，挡住一侧，探测器测透过的功率。透过功率 P(x) = (P₀/2)·erfc[√2(x − x<sub>c</sub>)/w]，对 P–x 数据拟合误差函数就能得到 w；粗略地，透过 90% 和 10% 两点的距离约为 1.28w。</p>
-        <p><b>求束腰和 M²</b>：在导轨上多个位置测出 w，把 w² 写成 z 的二次式 w² = a + bz + cz²，最小二乘拟合后 z₀ = −b/(2c)，W₀² = a − b²/(4c)，半发散角 √c，z<sub>R</sub> = W₀/√c，<b>M² = πW₀√c/λ</b>。只在激光器外面测，束腰在激光器内部，拟合要外推、不确定度大；<b>进阶</b>：在 ${ZL} mm 处放 f = ${F} mm 的透镜，新的束腰落在导轨上，在束腰两侧各测几个点，结果更可靠（测点分布与 ISO 11146 的要求一致）。</p>
+      principle:`<p>He-Ne 激光的横截面光强接近高斯分布 ${TX(String.raw`I(r)=I_0\exp\left(-\frac{2r^2}{w^2}\right)`,`I(r) = I₀·exp(−2r²/w²)`)}，<b>光斑半径 w</b> 是光强降到中心 1/e²（13.5%）处的半径。光束沿传播方向按双曲线变化：${TX(String.raw`w(z)^2=W_0^2\left[1+\left(\frac{z-z_0}{z_{\mathrm{R}}}\right)^2\right]`,`<b>w(z)² = W₀²[1 + ((z − z₀)/z<sub>R</sub>)²]</b>`,1)}，W₀ 是束腰半径，z₀ 是束腰位置，${TX(String.raw`z_{\mathrm{R}}=\frac{\pi W_0^2}{M^2\lambda}`,`z<sub>R</sub> = πW₀²/(M²λ)`)} 是瑞利长度。远场全发散角 ${TX(String.raw`\theta=\frac{2M^2\lambda}{\pi W_0}`,`θ = 2M²λ/(πW₀)`)}。理想高斯光束 M² = 1，实际激光略大于 1。</p>
+        <p><b>刀口法</b>：刀片垂直光束横向推进，挡住一侧，探测器测透过的功率。透过功率 ${TX(String.raw`P(x)=\frac{P_0}{2}\operatorname{erfc}\left[\frac{\sqrt{2}\left(x-x_{\mathrm{c}}\right)}{w}\right]`,`P(x) = (P₀/2)·erfc[√2(x − x<sub>c</sub>)/w]`,1)}，对 P–x 数据拟合误差函数就能得到 w；粗略地，透过 90% 和 10% 两点的距离约为 1.28w。</p>
+        <p><b>求束腰和 M²</b>：在导轨上多个位置测出 w，把 w² 写成 z 的二次式 ${TX(String.raw`w^2=a+bz+cz^2`,`w² = a + bz + cz²`)}，最小二乘拟合后 ${TX(String.raw`z_0=-\frac{b}{2c}`,`z₀ = −b/(2c)`)}，${TX(String.raw`W_0^2=a-\frac{b^2}{4c}`,`W₀² = a − b²/(4c)`)}，半发散角 √c，${TX(String.raw`z_{\mathrm{R}}=\frac{W_0}{\sqrt{c}}`,`z<sub>R</sub> = W₀/√c`)}，${TX(String.raw`M^2=\frac{\pi W_0\sqrt{c}}{\lambda}`,`<b>M² = πW₀√c/λ</b>`,1)}。只在激光器外面测，束腰在激光器内部，拟合要外推、不确定度大；<b>进阶</b>：在 ${ZL} mm 处放 f = ${F} mm 的透镜，新的束腰落在导轨上，在束腰两侧各测几个点，结果更可靠（测点分布与 ISO 11146 的要求一致）。</p>
         <p><b>适用范围</b>：这里的光斑半径是把刀口曲线按理想高斯分布拟合得到的 1/e² 半径，所以 M² 是<b>近高斯光束的教学估计</b>。ISO 11146 用光强分布的二阶矩定义束宽；对接近基模（TEM₀₀）的光束两者基本一致，对多模或明显非高斯的光束（如未整形的半导体激光直接输出）会有偏差。要按标准报告 M²，需要先验证刀口束宽与二阶矩束宽在所测光束上等效。</p>
         <p>不确定度：每个 w 由误差函数拟合的协方差矩阵给出；W₀、M² 等由二次拟合的协方差矩阵传递。功率计读数有约 0.5% 的起伏。</p>`,
       right:`<div class="canvas-wrap fill"><canvas id="${P}-bench"></canvas><div class="caption">装置示意（导轨刻度单位 mm）</div></div>

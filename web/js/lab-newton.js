@@ -53,11 +53,11 @@ const NR = (() => {
     el.innerHTML=labShell(P,{
       title:'牛顿环测平凸透镜的曲率半径',
       principle:`<p>平凸透镜放在平板玻璃上，两者之间形成中心薄、边缘厚的空气层。钠光垂直照射时，空气层上下表面的反射光干涉，形成以接触点为中心的明暗相间圆环，中心是暗斑。</p>
-        <p>第 k 级暗环直径 D<sub>k</sub> 满足 D<sub>k</sub>² = 4kRλ。接触点可能有灰尘或形变，所以不直接用一个环，而是用两个环直径平方之差：<b>R = (D<sub>m</sub>² − D<sub>n</sub>²) / [4(m − n)λ]</b>，这样级次的绝对值数不准也没关系。</p>
-        <p>不确定度：A 类取各组 R 的平均值标准偏差；B 类由读数显微镜的仪器误差限 Δ<sub>仪</sub> = 0.005 mm 估算，D = x<sub>右</sub> − x<sub>左</sub> 得 u(D) = √2·Δ<sub>仪</sub>/√3，再按 R 对 D<sub>m</sub>、D<sub>n</sub> 的偏导传递。</p>
-        <p><b>为什么要用逐差法</b>：接触点常有灰尘或形变，相当于中心多了一层厚度 e₀。这时从中心数起的第 k 个暗环满足 r<sub>k</sub>² = Rλ(k − f)，f 是 2e₀/λ 的小数部分，中心也不再是全暗的。只用一个环算 R = D<sub>k</sub>²/(4kλ) 会偏小约 f/k；两环相减时 f 正好抵消。</p>
-        <p><b>没对中也能测</b>：叉丝横线如果偏离环心 y，量到的是弦长 c，c² = D² − 4y²，同样在相减时抵消：c<sub>m</sub>² − c<sub>n</sub>² = D<sub>m</sub>² − D<sub>n</sub>²。但整个测量过程中装置不能再前后移动。</p>
-        <p><b>第二部分：劈尖测细丝直径</b>：两块平板玻璃一端接触（棱边），另一端夹一根细丝，形成楔形空气层，看到与棱边平行、等间距的直条纹。相邻暗纹对应的厚度差 λ/2，间距 b = λ/(2θ)，θ = d/L。所以 <b>d = Lλ/(2b)</b>，L 是棱边到细丝的距离。每隔 10 条暗纹记一次位置，用逐差法求 b；再分别对准棱边和细丝读出 L。</p>
+        <p>第 k 级暗环直径 D<sub>k</sub> 满足 ${TX(String.raw`D_k^2=4kR\lambda`,`D<sub>k</sub>² = 4kRλ`)}。接触点可能有灰尘或形变，所以不直接用一个环，而是用两个环直径平方之差：${TX(String.raw`R=\frac{D_m^2-D_n^2}{4(m-n)\lambda}`,`<b>R = (D<sub>m</sub>² − D<sub>n</sub>²) / [4(m − n)λ]</b>`,1)}，这样级次的绝对值数不准也没关系。</p>
+        <p>不确定度：A 类取各组 R 的平均值标准偏差；B 类由读数显微镜的仪器误差限 Δ<sub>仪</sub> = 0.005 mm 估算，${TX(String.raw`D=x_{\text{右}}-x_{\text{左}}`,`D = x<sub>右</sub> − x<sub>左</sub>`)} 得 ${TX(String.raw`u(D)=\frac{\sqrt{2}\,\Delta_{\text{仪}}}{\sqrt{3}}`,`u(D) = √2·Δ<sub>仪</sub>/√3`)}，再按 R 对 D<sub>m</sub>、D<sub>n</sub> 的偏导传递。</p>
+        <p><b>为什么要用逐差法</b>：接触点常有灰尘或形变，相当于中心多了一层厚度 e₀。这时从中心数起的第 k 个暗环满足 ${TX(String.raw`r_k^2=R\lambda(k-f)`,`r<sub>k</sub>² = Rλ(k − f)`)}，f 是 2e₀/λ 的小数部分，中心也不再是全暗的。只用一个环算 ${TX(String.raw`R=\frac{D_k^2}{4k\lambda}`,`R = D<sub>k</sub>²/(4kλ)`)} 会偏小约 f/k；两环相减时 f 正好抵消。</p>
+        <p><b>没对中也能测</b>：叉丝横线如果偏离环心 y，量到的是弦长 c，${TX(String.raw`c^2=D^2-4y^2`,`c² = D² − 4y²`)}，同样在相减时抵消：${TX(String.raw`c_m^2-c_n^2=D_m^2-D_n^2`,`c<sub>m</sub>² − c<sub>n</sub>² = D<sub>m</sub>² − D<sub>n</sub>²`)}。但整个测量过程中装置不能再前后移动。</p>
+        <p><b>第二部分：劈尖测细丝直径</b>：两块平板玻璃一端接触（棱边），另一端夹一根细丝，形成楔形空气层，看到与棱边平行、等间距的直条纹。相邻暗纹对应的厚度差 λ/2，间距 ${TX(String.raw`b=\frac{\lambda}{2\theta}`,`b = λ/(2θ)`)}，${TX(String.raw`\theta=\frac{d}{L}`,`θ = d/L`)}。所以 ${TX(String.raw`d=\frac{L\lambda}{2b}`,`<b>d = Lλ/(2b)</b>`,1)}，L 是棱边到细丝的距离。每隔 10 条暗纹记一次位置，用逐差法求 b；再分别对准棱边和细丝读出 L。</p>
         <p>本台装置的参考值和相对误差在 AI 批改之后才显示，先凭自己的数据判断结果是否可信。</p>`,
       right:`<div class="canvas-wrap fill"><canvas id="${P}-bench"></canvas><div class="caption">装置示意（侧视）</div></div>
       <div class="lab-grid">

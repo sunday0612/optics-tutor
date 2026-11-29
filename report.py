@@ -8,14 +8,17 @@ report.py —— 把前端整理好的实验报告内容生成 Word（.docx）�
   "student": {"name": "", "sid": "", "cls": ""},
   "sections": [{"h": "实验原理", "blocks": [块, ...]}, ...]
 }
-块：{"p": [片段]}、{"li": [片段], "done": true}、{"table": [[[片段], ...], ...]}、{"img": "data:image/png;base64,...", "w": 宽px, "h": 高px, "cap": "说明"}
-片段：{"t": "文字", "b": 加粗, "sub": 下标, "sup": 上标}
+块：{"p": [片段]}、{"eq": "公式", "t": "纯文字写法"}（独立公式）、{"li": [片段], "done": true}、{"table": [[[片段], ...], ...]}、{"img": "data:image/png;base64,...", "w": 宽px, "h": 高px, "cap": "说明"}
+片段：{"t": "文字", "b": 加粗, "sub": 下标, "sup": 上标}；行内公式 {"m": "公式", "t": "纯文字写法"}
+公式用 LaTeX 的一个小子集书写（见 mathfmt.py），Word 里生成可编辑的公式，网页里用 MathML；写错时退回纯文字。
 """
 import base64
 import html
 import io
 import re
 import zipfile
+
+import mathfmt
 from xml.sax.saxutils import escape
 
 EMU_PER_PX = 9525                 # 96 dpi
@@ -26,7 +29,7 @@ IMG_RE = re.compile(r"^data:image/(png|jpeg);base64,([A-Za-z0-9+/=]+)$")
 def _runs(runs):
     if isinstance(runs, str):
         runs = [{"t": runs}]
-    return [r for r in (runs or []) if isinstance(r, dict) and str(r.get("t", ""))]
+    return [r for r in (runs or []) if isinstance(r, dict) and (str(r.get("t", "")) or r.get("m"))]
 
 
 def _text(runs):
@@ -47,6 +50,11 @@ def _image(block):
 
 # ---------------------------------------------------------------- Word
 def _w_run(r, size=None):
+    if r.get("m"):
+        try:
+            return mathfmt.to_omml(str(r["m"]))
+        except mathfmt.MathError:
+            pass
     props = ""
     if r.get("b"):
         props += "<w:b/>"
@@ -111,7 +119,7 @@ STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="宋体" w:cs="Times New Roman"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-US" w:eastAsia="zh-CN"/></w:rPr></w:rPrDefault>
 <w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="312" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
-<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/><w:spacing w:after="120"/></w:pPr><w:rPr><w:rFonts w:eastAsia="黑体"/><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="120"/><w:jc w:val="center"/></w:pPr><w:rPr><w:rFonts w:eastAsia="黑体"/><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="100"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:rFonts w:eastAsia="黑体"/><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="caption"/><w:basedOn w:val="Normal"/><w:rPr><w:color w:val="666666"/><w:sz w:val="18"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Meta"><w:name w:val="Meta"/><w:basedOn w:val="Normal"/><w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:color w:val="555555"/></w:rPr></w:style>
@@ -146,6 +154,11 @@ def build_docx(rep):
                 continue
             if "p" in b:
                 body.append(_w_par(b["p"]))
+            elif "eq" in b:
+                try:
+                    body.append(mathfmt.to_omml_para(str(b["eq"])))
+                except mathfmt.MathError:
+                    body.append(_w_par([{"t": str(b.get("t") or b["eq"])}], align="center"))
             elif "li" in b:
                 body.append(_w_par([{"t": "✓ " if b.get("done") else "○ "}] + _runs(b["li"])))
             elif "table" in b:
@@ -162,6 +175,7 @@ def build_docx(rep):
     doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+           'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" '
            'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
            'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
            'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>%s'
@@ -201,6 +215,12 @@ def build_docx(rep):
 def _h_runs(runs):
     out = []
     for r in _runs(runs):
+        if r.get("m"):
+            try:
+                out.append(mathfmt.to_mathml(str(r["m"])))
+                continue
+            except mathfmt.MathError:
+                pass
         t = html.escape(str(r.get("t", "")))
         if r.get("sub"):
             t = "<sub>%s</sub>" % t
@@ -228,6 +248,11 @@ def build_html(rep):
                 items = []
             if "p" in b:
                 out.append("<p>%s</p>" % _h_runs(b["p"]))
+            elif "eq" in b:
+                try:
+                    out.append('<div class="eq">%s</div>' % mathfmt.to_mathml(str(b["eq"]), display=True))
+                except mathfmt.MathError:
+                    out.append('<p class="eq">%s</p>' % html.escape(str(b.get("t") or b["eq"])))
             elif "table" in b:
                 rows = [r for r in b["table"] if isinstance(r, list)]
                 out.append("<table>%s</table>" % "".join(
@@ -248,6 +273,7 @@ h1{font-family:"PingFang SC","Microsoft YaHei","SimHei",sans-serif;text-align:ce
 h2{font-family:"PingFang SC","Microsoft YaHei","SimHei",sans-serif;font-size:19px;border-bottom:1px solid #ccc;padding-bottom:4px;margin-top:28px}
 table{border-collapse:collapse;margin:10px 0;font-size:14px}th,td{border:1px solid #999;padding:3px 8px;text-align:center}th{background:#efede6}
 ul{padding-left:0;list-style:none}li::before{content:"○ "}li.done::before{content:"✓ ";color:#2f855a}
+math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math;font-size:1.08em}.eq{text-align:center;margin:8px 0;overflow-x:auto}
 figure{text-align:center;margin:14px 0}img{max-width:100%%;height:auto}figcaption{color:#666;font-size:13px}
 .foot{color:#777;font-size:12px;text-align:center;margin-top:36px}.bar{text-align:center;margin:14px 0}
 button{font:inherit;padding:6px 16px;border:1px solid #888;border-radius:6px;background:#fff;cursor:pointer}

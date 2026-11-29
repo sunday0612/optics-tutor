@@ -3,7 +3,7 @@
  * 所有 js 文件按顺序加载，顶层声明的函数和常量可以互相使用。
  * ===================================================================== */
 
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.13.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd = (a,b) => a + Math.random()*(b-a);
@@ -328,6 +328,8 @@ async function runReview(p, {check, prompt, offline}){
   } catch(e){ box.textContent='批改失败：'+e.message; return false; }
   finally { locked.forEach(b=>b.disabled=false); btn.textContent='重新检查'; }
 }
+/* 公式：页面上显示 html（原来的纯文字写法），导出报告时按 LaTeX（mathfmt.py 支持的子集）排成 Word 公式 / MathML；display 为真时在报告里单独成行 */
+const TX=(tex, html, display)=>`<span class="tex${display?' dsp':''}" data-tex="${String(tex).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}">${html}</span>`;
 /* 角度工具（分光计用） */
 const angDiff = (a,b) => { let d=((a-b)%360+540)%360-180; return Math.abs(d); };     // 两个读数之间的夹角，自动处理跨 0° 的情况
 const dms = deg => { deg=((deg%360)+360)%360; let d=Math.floor(deg), m=Math.round((deg-d)*60); if (m===60){ d=(d+1)%360; m=0; } return `${d}°${String(m).padStart(2,'0')}′`; };
@@ -339,15 +341,29 @@ const dms = deg => { deg=((deg%360)+360)%360; let d=Math.floor(deg), m=Math.roun
 const Report = (() => {
   const INLINE=new Set(['B','STRONG','I','EM','SPAN','SUB','SUP','S','LABEL','OUTPUT','A','CODE','SMALL','U']);
   const SKIP=new Set(['BUTTON','INPUT','SELECT','SCRIPT','STYLE','TEXTAREA']);
+  /* 公式：页面上是 <span class="tex" data-tex="LaTeX">纯文字写法</span>，导出时排成 Word 公式 / MathML；加 dsp 类的单独成行 */
+  const texRun=(n,f={})=>({m:n.dataset.tex, t:n.textContent.replace(/\s+/g,' ').trim(), ...(n.classList.contains('dsp')?{d:1}:{}), ...(f.b?{b:true}:{})});
   function runsOf(node, f={}, out=[]){
     for (const n of node.childNodes){
       if (n.nodeType===3){ const t=n.textContent.replace(/\s+/g,' '); if (t.trim()||(t===' '&&out.length)) out.push({t, ...f}); continue; }
       if (n.nodeType!==1 || SKIP.has(n.tagName) || n.hidden) continue;
+      if (n.classList.contains('tex') && n.dataset.tex){ out.push(texRun(n,f)); continue; }
       if (n.tagName==='BR'){ out.push({t:'\n'}); continue; }
       if (n.classList.contains('d') && out.length) out.push({t:'：', ...f});   // 步骤标题与说明之间（页面上用 CSS 补的冒号）
       runsOf(n, {...f, ...(n.tagName==='B'||n.tagName==='STRONG'?{b:true}:{}), ...(n.tagName==='SUB'?{sub:true}:{}), ...(n.tagName==='SUP'?{sup:true}:{})}, out);
     }
     return out;
+  }
+  /* 把段落里的独立公式拆出来：公式前的文字、公式、公式后的文字（去掉紧跟的逗号句号） */
+  function splitEq(runs){
+    const out=[]; let cur=[];
+    const flush=()=>{ const r=tidy(cur); if (r.length) out.push({p:r}); cur=[]; };
+    runs.forEach(r=>{
+      if (r.d){ flush(); out.push({eq:r.m, t:r.t}); return; }
+      if (!cur.length && out.length && out[out.length-1].eq && r.t){ const t=r.t.replace(/^\s*[，,。；;、]\s*/,''); if (!t.trim()) return; cur.push({...r, t}); return; }
+      cur.push(r);
+    });
+    flush(); return out;
   }
   const tidy=runs=>{ const r=runs.filter(x=>x.t!=='\n'); if (r.length){ r[0].t=r[0].t.replace(/^\s+/,''); r[r.length-1].t=r[r.length-1].t.replace(/\s+$/,''); } return r.filter(x=>x.t); };
   function tableOf(tb){ return [...tb.rows].map(tr=>[...tr.cells].map(td=>tidy(runsOf(td)))); }
@@ -363,11 +379,12 @@ const Report = (() => {
   /* 把一个区域拆成段落、表格、图片：遇到块级元素就断段 */
   function blocks(el, out=[]){
     let cur=[];
-    const flush=()=>{ const r=tidy(cur); if (r.length) out.push({p:r}); cur=[]; };
+    const flush=()=>{ out.push(...splitEq(cur)); cur=[]; };
     for (const n of el.childNodes){
       if (n.nodeType===3){ const t=n.textContent.replace(/\s+/g,' '); if (t.trim()) cur.push({t}); continue; }
       if (n.nodeType!==1 || SKIP.has(n.tagName) || n.hidden) continue;
       if (n.tagName==='BR'){ flush(); continue; }
+      if (n.classList.contains('tex') && n.dataset.tex){ cur.push(texRun(n)); continue; }
       if (INLINE.has(n.tagName)){ cur.push(...runsOf(n, n.tagName==='B'||n.tagName==='STRONG'?{b:true}:n.tagName==='SUB'?{sub:true}:n.tagName==='SUP'?{sup:true}:{})); continue; }
       flush();
       if (n.tagName==='TABLE') out.push({table:tableOf(n)});
@@ -381,7 +398,7 @@ const Report = (() => {
     const title=box?.querySelector('h2[data-title]')?.dataset.title||'';
     const sections=[];
     const prin=box?.querySelector('details.principle');
-    if (prin) sections.push({h:'一、实验原理', blocks:[...prin.querySelectorAll('p')].map(p=>({p:tidy(runsOf(p))})).filter(b=>b.p.length)});
+    if (prin) sections.push({h:'一、实验原理', blocks:[...prin.querySelectorAll('p')].flatMap(p=>splitEq(runsOf(p)))});
     const steps=[...(box?.querySelectorAll('#'+P+'-steps li')||[])].map(li=>({li:tidy(runsOf(li.lastElementChild||li)), done:li.classList.contains('done')}));
     if (steps.length) sections.push({h:'二、实验步骤与完成情况', blocks:steps});
     const view=box?.querySelector('.lab-grid canvas.eye');
